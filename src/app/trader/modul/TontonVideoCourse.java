@@ -31,15 +31,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-/**
- * TontonVideoCourse (No-JavaFX version)
- * - Load daftar video dari tabel `video (id, judul, url)`
- * - Tampilkan daftar di kiri (JList)
- * - Double-click atau tombol Play akan membuka URL di browser default
- * - Tombol Refresh untuk reload dari DB
- *
- * Keuntungan: tidak perlu JavaFX; compile/run tanpa menambahkan modul JavaFX.
- */
+
 public class TontonVideoCourse extends JFrame {
 
     private final JList<VideoItem> listVideos;
@@ -54,13 +46,13 @@ public class TontonVideoCourse extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // ===== Top header =====
+
         lblTitle = new JLabel("Daftar Video Pembelajaran", SwingConstants.LEFT);
         lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblTitle.setBorder(new EmptyBorder(12, 12, 12, 12));
         add(lblTitle, BorderLayout.NORTH);
 
-        // ===== Left: daftar video =====
+
         listModel = new DefaultListModel<>();
         listVideos = new JList<>(listModel);
         listVideos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -69,7 +61,7 @@ public class TontonVideoCourse extends JFrame {
         leftScroll.setPreferredSize(new Dimension(340, 0));
         leftScroll.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 8));
 
-        // Panel left with Play button and info
+
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBackground(new Color(241, 245, 249));
         leftPanel.add(leftScroll, BorderLayout.CENTER);
@@ -89,7 +81,7 @@ public class TontonVideoCourse extends JFrame {
 
         add(leftPanel, BorderLayout.WEST);
 
-        // ===== Center: info area (shows selected title + URL) =====
+
         JPanel center = new JPanel(new BorderLayout());
         center.setBackground(new Color(255,255,255));
         center.setBorder(new EmptyBorder(16, 16, 16, 16));
@@ -116,7 +108,7 @@ public class TontonVideoCourse extends JFrame {
 
         add(center, BorderLayout.CENTER);
 
-        // ===== Events =====
+
         listVideos.addListSelectionListener(e -> {
             boolean sel = listVideos.getSelectedIndex() >= 0;
             btnPlay.setEnabled(sel);
@@ -142,14 +134,14 @@ public class TontonVideoCourse extends JFrame {
             JOptionPane.showMessageDialog(TontonVideoCourse.this, "Daftar video diperbarui.");
         });
 
-        // ===== Load from DB =====
+
         loadVideosFromDB();
         if (!listModel.isEmpty()) {
             listVideos.setSelectedIndex(0);
             btnPlay.setEnabled(true);
         }
 
-        // show frame
+
         setVisible(true);
     }
 
@@ -170,14 +162,14 @@ public class TontonVideoCourse extends JFrame {
             JOptionPane.showMessageDialog(this, "URL video kosong.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        // convert to full watch/embed url if user stored short id (best-effort)
+
         String normalized = normalizeYoutubeUrl(url);
 
         try {
             if (Desktop.isDesktopSupported()) {
                 Desktop.getDesktop().browse(new URI(normalized));
             } else {
-                // last resort: open with Runtime exec
+
                 Runtime.getRuntime().exec(new String[] { "cmd", "/c", "start", normalized });
             }
         } catch (Exception ex) {
@@ -185,16 +177,13 @@ public class TontonVideoCourse extends JFrame {
         }
     }
 
-    /**
-     * Best-effort normalize: convert youtu.be/.. or watch?v=.. to watch URL for browser.
-     * If unknown, return original.
-     */
+
     private String normalizeYoutubeUrl(String raw) {
         if (raw == null) return "";
         raw = raw.trim();
         try {
             if (raw.contains("youtube.com/watch") || raw.contains("youtube.com/embed") || raw.contains("youtu.be/")) {
-                // return as-is, but if embed -> convert to watch
+
                 if (raw.contains("youtube.com/embed/")) {
                     String id = raw.substring(raw.indexOf("embed/") + 6);
                     int q = id.indexOf("?");
@@ -203,20 +192,18 @@ public class TontonVideoCourse extends JFrame {
                 }
                 return raw;
             }
-            // short id only -> make watch url
+
             if (raw.matches("^[A-Za-z0-9_-]{8,}$")) {
                 return "https://www.youtube.com/watch?v=" + raw;
             }
-            // otherwise return original
+
             return raw;
         } catch (Exception e) {
             return raw;
         }
     }
 
-    /**
-     * Load videos from DB into listModel
-     */
+
     private void loadVideosFromDB() {
         listModel.clear();
         List<VideoItem> tmp = new ArrayList<>();
@@ -248,7 +235,7 @@ public class TontonVideoCourse extends JFrame {
         }
     }
 
-    // small data holder
+    
     private static class VideoItem {
         int id;
         String judul;
@@ -260,7 +247,7 @@ public class TontonVideoCourse extends JFrame {
         }
     }
 
-    // simple list renderer
+    
     private static class VideoCellRenderer extends JPanel implements ListCellRenderer<VideoItem> {
         private final JLabel title = new JLabel();
         private final JLabel url = new JLabel();

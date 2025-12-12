@@ -1,38 +1,61 @@
 package app.trader;
 
-import app.base.Dashboard;
-import app.config.Koneksi;
-import app.home.Home;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.lang.reflect.Constructor;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.nio.charset.StandardCharsets;
 
-/**
- * DashboardTrader (fixed)
- * - Semua komponen yang dipakai di lambda jadi fields (tidak perlu final local).
- * - Tidak memanggil overridable method dari konstruktor.
- * - Reflection-based module launcher: coba ctor(int) lalu no-arg.
- */
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
+
+import app.base.Dashboard;
+import app.config.Koneksi;
+import app.home.Home;
+
+
 public class DashboardTrader extends Dashboard {
 
     private final int currentUserId;
-
-    // header / global UI fields (dipakai di lambda / inner classes)
     private final JLabel profileIcon;
     private final JLabel lblName;
     private final JLabel progressLabel;
     private final JButton btnLogout;
 
-    // sidebar buttons (dipakai dari action listeners)
+ 
     private final JButton sbMateri;
     private final JButton sbVideo;
     private final JButton sbKuis;
@@ -45,7 +68,7 @@ public class DashboardTrader extends Dashboard {
     public DashboardTrader(int userId) {
         this.currentUserId = userId;
 
-        // initialize fields that used across methods / lambdas
+
         profileIcon = new JLabel("", SwingConstants.CENTER);
         lblName = new JLabel("Profile", SwingConstants.CENTER);
         progressLabel = new JLabel("0%", SwingConstants.CENTER);
@@ -61,16 +84,16 @@ public class DashboardTrader extends Dashboard {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // langsung bangun UI di konstruktor (tidak memanggil metode yang bisa dioverride)
+
         initUI();
-        // load data profil/progress setelah UI siap
+
         loadProfileToHeader();
     }
 
-    // --- Implementasi abstract method dari Dashboard ---
+
     @Override
     public void buildMenu() {
-        // Implementasi minimal agar class tidak abstract lagi.
+
         JMenuBar mb = new JMenuBar();
         JMenu mFile = new JMenu("File");
         JMenuItem miExit = new JMenuItem("Exit");
@@ -80,11 +103,11 @@ public class DashboardTrader extends Dashboard {
         setJMenuBar(mb);
     }
 
-    // initUI tidak dioverride jadi aman dipanggil dari konstruktor
+
     private void initUI() {
         setLayout(new BorderLayout());
 
-        // Header
+
         JPanel header = new JPanel(new BorderLayout());
         header.setPreferredSize(new Dimension(0, 110));
         header.setBorder(new EmptyBorder(8, 12, 8, 12));
@@ -110,7 +133,6 @@ public class DashboardTrader extends Dashboard {
         title.setBorder(new EmptyBorder(8, 12, 8, 12));
         headerPaint.add(title, BorderLayout.WEST);
 
-        // avatar config
         profileIcon.setPreferredSize(new Dimension(56, 56));
         profileIcon.setOpaque(true);
         profileIcon.setBackground(Color.WHITE);
@@ -146,7 +168,7 @@ public class DashboardTrader extends Dashboard {
         nameHolder.add(lblName, BorderLayout.CENTER);
         userInfo.add(nameHolder);
 
-        // Logout button styling
+
         btnLogout.setBackground(new Color(239, 68, 68));
         btnLogout.setForeground(Color.WHITE);
         btnLogout.setFocusPainted(false);
@@ -162,7 +184,7 @@ public class DashboardTrader extends Dashboard {
         headerPaint.add(rightContainer, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
-        // Sidebar
+
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new GridBagLayout());
         sidebar.setPreferredSize(new Dimension(220, 0));
@@ -192,7 +214,7 @@ public class DashboardTrader extends Dashboard {
 
         add(sidebar, BorderLayout.WEST);
 
-        // Center content (welcome)
+
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(new Color(241, 245, 249));
         content.setBorder(new EmptyBorder(28, 28, 28, 28));
@@ -202,7 +224,7 @@ public class DashboardTrader extends Dashboard {
         content.add(welcome, BorderLayout.NORTH);
         add(content, BorderLayout.CENTER);
 
-        // Listeners (menggunakan fields sehingga tidak perlu final locals)
+
         btnLogout.addActionListener(e -> {
             try { new Home().setVisible(true); } catch (Exception ex) { ex.printStackTrace(); }
             dispose();
@@ -217,7 +239,7 @@ public class DashboardTrader extends Dashboard {
             }
         });
 
-        // sidebar actions: langsung lambda memakai string literal (tidak perlu variable lokal)
+ 
         sbMateri.addActionListener(e -> openModule("app.trader.modul.LihatMateriTeks"));
         sbVideo.addActionListener(e -> openModule("app.trader.modul.TontonVideoCourse"));
         sbKuis.addActionListener(e -> openModule("app.trader.kuis.KerjakanKuis"));
@@ -232,24 +254,17 @@ public class DashboardTrader extends Dashboard {
         b.setFont(new Font("Segoe UI", Font.PLAIN, 14));
     }
 
-    /**
-     * Reflection-based module opener:
-     * - try ctor(int) -> new Modul(currentUserId)
-     * - else try no-arg ctor
-     *
-     * Perbaikan:
-     * - cast ke final JFrame/JDialog sebelum digunakan di lambda agar "effectively final"
-     */
+
     private void openModule(String className) {
         try {
             Class<?> cls = Class.forName(className);
             Object instance = null;
-            // try ctor(int)
+
             try {
                 Constructor<?> c = cls.getConstructor(int.class);
                 instance = c.newInstance(currentUserId);
             } catch (NoSuchMethodException ignored) {
-                // try no-arg
+
                 try {
                     Constructor<?> c2 = cls.getConstructor();
                     instance = c2.newInstance();
@@ -277,9 +292,7 @@ public class DashboardTrader extends Dashboard {
         }
     }
 
-    /**
-     * Load profile photo/name and progress for header.
-     */
+
     private void loadProfileToHeader() {
         SwingUtilities.invokeLater(() -> {
             String name = "User";
@@ -330,7 +343,7 @@ public class DashboardTrader extends Dashboard {
                             loaded = true;
                         }
                     }
-                } catch (Exception ex) { /* ignore */ }
+                } catch (Exception ex) {  }
 
                 if (!loaded) {
                     profileIcon.setIcon(null);
@@ -355,9 +368,6 @@ public class DashboardTrader extends Dashboard {
         loadProfileToHeader();
     }
 
-    // -----------------------
-    // Edit Profile Dialog (inner class)
-    // -----------------------
     private static class EditProfileDialog extends JDialog {
         private final int userId;
         private JTextField txtName, txtEmail;

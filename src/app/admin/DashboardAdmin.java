@@ -29,12 +29,10 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * DashboardAdmin:
- */
+
 public class DashboardAdmin extends Dashboard {
 
-    // Menambahkan field untuk currentUserId supaya Login dapat memanggil DashboardAdmin(userId)
+    
     private int currentUserId = -1;
 
     private JTable tableUsers;
@@ -49,19 +47,16 @@ public class DashboardAdmin extends Dashboard {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // panggil kontrak abstract dari base
+        
         buildMenu();
         loadDataUsers();
     }
 
-    /**
-     * Konstruktor tambahan agar bisa dipanggil dengan userId dari Login.
-     * Memanggil konstruktor no-arg untuk re-use inisialisasi, lalu menyimpan currentUserId.
-     */
+    
     public DashboardAdmin(int userId) {
         this(); 
         this.currentUserId = userId;
-        // 
+        
     }
 
     @Override
@@ -72,7 +67,7 @@ public class DashboardAdmin extends Dashboard {
     private void initComponents() {
         setLayout(new BorderLayout());
 
-        // Header dengan gradient 
+      
         JPanel header = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -98,12 +93,12 @@ public class DashboardAdmin extends Dashboard {
         btnLogout.setForeground(Color.WHITE);
         btnLogout.setFocusPainted(false);
         btnLogout.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // Logout 
+        
         btnLogout.addActionListener(e -> {
             try {
                 new Home().setVisible(true);
             } catch (Exception ex) {
-                // fallback
+                
                 JOptionPane.showMessageDialog(this, "Gagal membuka Home: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                 ex.printStackTrace();
             }
@@ -118,7 +113,7 @@ public class DashboardAdmin extends Dashboard {
 
         add(header, BorderLayout.NORTH);
 
-        // Tabel di tengah
+        
         tableModel = new DefaultTableModel(new Object[]{"ID", "Name", "Email", "Role"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -126,13 +121,13 @@ public class DashboardAdmin extends Dashboard {
         tableUsers = new JTable(tableModel);
         tableUsers.setAutoCreateRowSorter(true);
         JScrollPane scroll = new JScrollPane(tableUsers);
-        // konten area 
+        
         JPanel centerWrapper = new JPanel(new BorderLayout());
         centerWrapper.setBackground(new Color(241, 245, 249));
         centerWrapper.add(scroll, BorderLayout.CENTER);
         add(centerWrapper, BorderLayout.CENTER);
 
-        // Panel form kanan
+        
         JPanel form = new JPanel(null);
         form.setPreferredSize(new Dimension(320, 0));
         form.setBackground(new Color(241, 245, 249));
@@ -192,7 +187,7 @@ public class DashboardAdmin extends Dashboard {
 
         add(form, BorderLayout.EAST);
 
-        // Selection listener tabel
+        
         tableUsers.getSelectionModel().addListSelectionListener(e -> {
             int r = tableUsers.getSelectedRow();
             if (r != -1) {
@@ -209,7 +204,7 @@ public class DashboardAdmin extends Dashboard {
             }
         });
 
-        // tombol action
+        
         btnEdit.addActionListener(e -> {
             if (txtId.getText().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Pilih user terlebih dahulu.");

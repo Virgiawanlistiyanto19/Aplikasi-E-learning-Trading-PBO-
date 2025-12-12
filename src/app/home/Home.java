@@ -1,5 +1,7 @@
 package app.home;
 
+import app.auth.Login;
+import app.auth.Register;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -10,7 +12,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.Image;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -21,19 +22,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import app.auth.Login;
-import app.auth.Register;
 
-/* ============================
-   INTERFACE (OOP Requirement)
-   ============================ */
-interface Navigable {
+
+ interface Navigable {
     void navigateTo(String route);
 }
 
-/* ==============================================
-   ABSTRACT CLASS (Abstraction + Inheritance base)
-   ============================================== */
+
 abstract class BaseScreen extends JFrame {
 
     public BaseScreen(String title) {
@@ -42,25 +37,21 @@ abstract class BaseScreen extends JFrame {
         setMinimumSize(new Dimension(700, 500));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        buildUI(); // POLYMORPHISM: subclass override
+        buildUI(); 
     }
 
-    // Abstraction → subclass wajib implement UI
+
     protected abstract void buildUI();
 
-    // Polymorphism → bisa dioverride screen lain
+
     public void showScreen() {
         setVisible(true);
     }
 }
-
-/* ============================
-   HOME SCREEN (Main Class OOP)
-   ============================ */
+ 
 public class Home extends BaseScreen implements Navigable {
 
-    // Encapsulation → private field
-    private final String logoPath = "src/app/IMG/Logo.jpg";
+private final String logoPath = "src/app/IMG/Logo.jpg";
 
     public Home() {
         super("PROFIDEMY | Home");
@@ -69,8 +60,7 @@ public class Home extends BaseScreen implements Navigable {
     @Override
     protected void buildUI() {
 
-        // ================= ROOT PANEL (GRADIENT BACKGROUND) =================
-        JPanel rootPanel = new JPanel(new BorderLayout()) {
+    JPanel rootPanel = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
@@ -82,14 +72,14 @@ public class Home extends BaseScreen implements Navigable {
                 g2.fillRect(0, 0, getWidth(), getHeight());
             }
         };
-        setContentPane(rootPanel);
 
-        // ================= CARD WRAPPER (CENTER RESPONSIVE) =================
+        
+    setContentPane(rootPanel);
         JPanel centerWrapper = new JPanel(new GridBagLayout());
         centerWrapper.setOpaque(false);
         rootPanel.add(centerWrapper, BorderLayout.CENTER);
 
-        // ================= CARD PANEL =================
+
         JPanel cardPanel = new JPanel();
         cardPanel.setPreferredSize(new Dimension(420, 480));
         cardPanel.setBackground(new Color(30, 41, 59));
@@ -97,7 +87,7 @@ public class Home extends BaseScreen implements Navigable {
         cardPanel.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
         centerWrapper.add(cardPanel);
 
-        // ================= LOGO =================
+
         ImageIcon icon = new ImageIcon(logoPath);
         Image img = icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH);
         JLabel logo = new JLabel(new ImageIcon(img));
@@ -105,15 +95,14 @@ public class Home extends BaseScreen implements Navigable {
         cardPanel.add(logo);
 
         cardPanel.add(Box.createVerticalStrut(15));
-
-        // ================= TITLE =================
+        
         JLabel title = new JLabel("PROFIDEMY");
         title.setForeground(Color.WHITE);
         title.setFont(new Font("Segoe UI", Font.BOLD, 32));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         cardPanel.add(title);
 
-        // ================= SUBTITLE =================
+        
         JLabel subtitle = new JLabel("E-Learning Trading Platform");
         subtitle.setForeground(new Color(203, 213, 225));
         subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 15));
@@ -122,7 +111,7 @@ public class Home extends BaseScreen implements Navigable {
 
         cardPanel.add(Box.createVerticalStrut(20));
 
-        // ================= DESKRIPSI =================
+       
         JLabel desc = new JLabel(
                 "<html><div style='text-align:center;'>"
                 + "Belajar trading dengan materi gacor,<br>"
@@ -139,7 +128,7 @@ public class Home extends BaseScreen implements Navigable {
 
         cardPanel.add(Box.createVerticalStrut(30));
 
-        // ================= BUTTON LOGIN =================
+        
         JButton login = new JButton("LOGIN");
         login.setMaximumSize(new Dimension(220, 45));
         login.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -151,7 +140,7 @@ public class Home extends BaseScreen implements Navigable {
 
         cardPanel.add(Box.createVerticalStrut(15));
 
-        // ================= BUTTON REGISTER =================
+        
         JButton register = new JButton("REGISTER");
         register.setMaximumSize(new Dimension(220, 45));
         register.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -161,7 +150,7 @@ public class Home extends BaseScreen implements Navigable {
         register.setFocusPainted(false);
         cardPanel.add(register);
 
-        // ================= FOOTER =================
+        
         JLabel footer = new JLabel(
                 "© 2025 PROFIDEMY - Aplikasi E-Learning Trading Profesional",
                 SwingConstants.CENTER
@@ -171,14 +160,12 @@ public class Home extends BaseScreen implements Navigable {
         footer.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         rootPanel.add(footer, BorderLayout.SOUTH);
 
-        // ================= EVENT (POLYMORPHISM VIA navigateTo) =================
+        
         login.addActionListener(e -> navigateTo("login"));
         register.addActionListener(e -> navigateTo("register"));
     }
 
-    /* ========================================
-       POLYMORPHISM 
-       ======================================== */
+
     @Override
     public void navigateTo(String route) {
         switch (route.toLowerCase()) {

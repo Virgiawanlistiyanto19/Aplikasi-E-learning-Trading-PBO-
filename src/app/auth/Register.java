@@ -35,9 +35,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-/**
- * Register
- */
+
 
 interface Navigable {
     void navigateTo(String route);
@@ -63,7 +61,7 @@ abstract class BaseScreen extends JFrame {
         SwingUtilities.invokeLater(() -> setVisible(true));
     }
 
-    // Encapsulation for min size
+    
     public Dimension getMinSizeDim() { return minSize; }
     public void setMinSizeDim(Dimension d) {
         if (d != null) { this.minSize = d; setMinimumSize(this.minSize); }
@@ -72,7 +70,7 @@ abstract class BaseScreen extends JFrame {
 
 public class Register extends BaseScreen implements Navigable {
 
-    // Encapsulated UI components
+    
     private JTextField txtName;
     private JTextField txtEmail;
     private JPasswordField txtPassword;
@@ -90,7 +88,7 @@ public class Register extends BaseScreen implements Navigable {
         JPanel root = new JPanel(new BorderLayout());
         setContentPane(root);
 
-        // LEFT: form
+        
         JPanel leftPanel = new JPanel();
         leftPanel.setPreferredSize(new Dimension(420, getHeight()));
         leftPanel.setBackground(Color.WHITE);
@@ -112,7 +110,7 @@ public class Register extends BaseScreen implements Navigable {
 
         leftPanel.add(Box.createVerticalStrut(35));
 
-        // NAME
+        
         JLabel lblName = new JLabel("Nama");
         lblName.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblName.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -123,7 +121,7 @@ public class Register extends BaseScreen implements Navigable {
         leftPanel.add(txtName);
         leftPanel.add(Box.createVerticalStrut(15));
 
-        // EMAIL
+        
         JLabel lblEmail = new JLabel("Email");
         lblEmail.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblEmail.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -134,7 +132,7 @@ public class Register extends BaseScreen implements Navigable {
         leftPanel.add(txtEmail);
         leftPanel.add(Box.createVerticalStrut(15));
 
-        // PASSWORD
+        
         JLabel lblPass = new JLabel("Password");
         lblPass.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblPass.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -145,7 +143,7 @@ public class Register extends BaseScreen implements Navigable {
         leftPanel.add(txtPassword);
         leftPanel.add(Box.createVerticalStrut(15));
 
-        // ROLE
+        
         JLabel lblRole = new JLabel("Sebagai");
         lblRole.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblRole.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -156,7 +154,7 @@ public class Register extends BaseScreen implements Navigable {
         leftPanel.add(cmbRole);
         leftPanel.add(Box.createVerticalStrut(35));
 
-        // BUTTON REGISTER
+        
         btnRegister = new JButton("DAFTAR");
         btnRegister.setMaximumSize(new Dimension(Integer.MAX_VALUE,45));
         btnRegister.setBackground(new Color(59,130,246));
@@ -167,7 +165,7 @@ public class Register extends BaseScreen implements Navigable {
         leftPanel.add(btnRegister);
         leftPanel.add(Box.createVerticalStrut(12));
 
-        // BUTTON BACK
+        
         btnBack = new JButton("KEMBALI");
         btnBack.setMaximumSize(new Dimension(Integer.MAX_VALUE,45));
         btnBack.setBackground(new Color(34,197,94));
@@ -185,7 +183,7 @@ public class Register extends BaseScreen implements Navigable {
         footer.setAlignmentX(Component.LEFT_ALIGNMENT);
         leftPanel.add(footer);
 
-        // RIGHT: visual
+        
         JPanel rightPanel = new JPanel() {
             @Override protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
@@ -220,12 +218,12 @@ public class Register extends BaseScreen implements Navigable {
         root.add(leftPanel, BorderLayout.WEST);
         root.add(rightPanel, BorderLayout.CENTER);
 
-        // EVENTS
+        
         btnRegister.addActionListener(this::processRegister);
         btnBack.addActionListener(a -> navigateTo("login"));
     }
 
-    // Core registration flow (follows activity diagram)
+    
     private void processRegister(ActionEvent e) {
         String name = getNameInput();
         String email = getEmailInput();
@@ -249,7 +247,7 @@ public class Register extends BaseScreen implements Navigable {
         try {
             conn = Koneksi.getKoneksi();
 
-            // 1) cek apakah email sudah terdaftar?
+            
             String checkSql = "SELECT COUNT(*) AS cnt FROM users WHERE email = ?";
             pst = conn.prepareStatement(checkSql);
             pst.setString(1, email);
@@ -262,10 +260,10 @@ public class Register extends BaseScreen implements Navigable {
             try { if (rs != null) rs.close(); } catch (Exception ignore) {}
             try { if (pst != null) pst.close(); } catch (Exception ignore) {}
 
-            // 2) enkripsi password
+            
             String encryptedPassword = encryptSHA256(password);
 
-            // 3) simpan data ke database 
+            
             String token = UUID.randomUUID().toString();
             String insertSql = "INSERT INTO users (name, email, password, role, verified, verification_token, photo) VALUES (?, ?, ?, ?, ?, ?, NULL)";
             pst = conn.prepareStatement(insertSql);
@@ -280,11 +278,7 @@ public class Register extends BaseScreen implements Navigable {
             // 4) show token (simulasi email) and open verify dialog
             showTokenAndOpenVerify(email, token);
 
-            // 5) display success message (we can keep this or show after verify)
-            // JOptionPane.showMessageDialog(this, "✅ Registrasi Berhasil. Silakan cek token verifikasi.");
-
-            // optionally navigate to login if you prefer:
-            // navigateTo("login");
+            
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "❌ Gagal register! Silakan coba lagi.");
@@ -292,30 +286,30 @@ public class Register extends BaseScreen implements Navigable {
         } finally {
             try { if (rs != null) rs.close(); } catch (Exception ignore) {}
             try { if (pst != null) pst.close(); } catch (Exception ignore) {}
-            // jangan menutup koneksi global (Koneksi menangani)
+            
         }
     }
 
-    // Show token popup and open verify dialog (in this file)
+    
     private void showTokenAndOpenVerify(String email, String token) {
         String verificationLink = "https://your-domain/verify?email=" + email + "&token=" + token;
 
-        // Show popup with token (user can copy)
+        
         String message = "Registrasi berhasil.\n\nToken verifikasi (salin dan gunakan pada layar Verifikasi):\n\n" 
                          + token + "\n\n(Atau URL verifikasi:)\n" + verificationLink;
 
         JOptionPane.showMessageDialog(this, message, "Token Verifikasi (Simulasi)", JOptionPane.INFORMATION_MESSAGE);
 
-        // Debug output
+        
         System.out.println("DEBUG TOKEN: " + token);
         System.out.println("DEBUG LINK : " + verificationLink);
 
-        // Open Verify dialog, with email pre-filled
+        
         VerifyDialog vd = new VerifyDialog(this, email);
         vd.setVisible(true);
     }
 
-    // Helper getters (encapsulation)
+    
     private String getNameInput() { return txtName == null ? "" : txtName.getText().trim(); }
     private String getEmailInput() { return txtEmail == null ? "" : txtEmail.getText().trim().toLowerCase(); }
     private String getPasswordInput() { return txtPassword == null ? "" : String.valueOf(txtPassword.getPassword()); }
@@ -324,7 +318,7 @@ public class Register extends BaseScreen implements Navigable {
         return email.contains("@") && email.contains(".");
     }
 
-    // SHA-256 encryption
+    
     private String encryptSHA256(String input) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         byte[] hashBytes = md.digest(input.getBytes("UTF-8"));
@@ -333,7 +327,7 @@ public class Register extends BaseScreen implements Navigable {
         return hex.toString();
     }
 
-    // Implementasi navigasi
+    
     @Override
     public void navigateTo(String route) {
         if ("login".equalsIgnoreCase(route)) {
@@ -344,9 +338,7 @@ public class Register extends BaseScreen implements Navigable {
         }
     }
 
-    // ---------------------------
-    // Inner class: VerifyDialog
-    // ---------------------------
+    
     private static class VerifyDialog extends JDialog {
 
         private final JTextField txtEmail;
@@ -387,7 +379,7 @@ public class Register extends BaseScreen implements Navigable {
             add(p, BorderLayout.CENTER);
         }
 
-        // Memproses verifikasi token
+        
         private void doVerify(ActionEvent ev) {
             String email = txtEmail.getText().trim().toLowerCase();
             String token = txtToken.getText().trim();
@@ -413,7 +405,7 @@ public class Register extends BaseScreen implements Navigable {
 
                             JOptionPane.showMessageDialog(this, "Verifikasi berhasil. Anda akan diarahkan ke halaman Login.");
 
-                            // buka Login lalu tutup hal Register
+                            
                             java.awt.Window ownerWindow = getOwner();
                             try {
                                 SwingUtilities.invokeLater(() -> {

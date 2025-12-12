@@ -51,23 +51,23 @@ public class LihatMateriTeks extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // LOAD DATA
+
         loadDataFromDB();
 
-        // MAIN CONTENT PANEL
+
         contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(new Color(241, 245, 249));
         contentPanel.setBorder(new EmptyBorder(16, 16, 16, 16));
 
-        // OUTER SCROLL (kanan saja)
+
         outerScroll = new JScrollPane(contentPanel);
         outerScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         outerScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         outerScroll.getVerticalScrollBar().setUnitIncrement(20);
         add(outerScroll, BorderLayout.CENTER);
 
-        // NAVIGATION PANEL
+
         JPanel nav = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 12));
         nav.setBackground(new Color(241, 245, 249));
 
@@ -110,12 +110,12 @@ public class LihatMateriTeks extends JFrame {
         SwingUtilities.invokeLater(() -> outerScroll.getVerticalScrollBar().setValue(0));
     }
 
-    // Struktur data
+
     private static class MateriItem {
         String judul, isi, gambar;
     }
 
-    // LOAD DATA FROM DB
+
     private void loadDataFromDB() {
         materiList.clear();
         try (Connection conn = Koneksi.getKoneksi();
@@ -153,7 +153,7 @@ public class LihatMateriTeks extends JFrame {
             }
         }
 
-        // Pagination update
+
         int totalPages = Math.max(1, (int) Math.ceil((double) materiList.size() / pageSize));
         pageLabel.setText("Halaman " + page + " / " + totalPages);
 
@@ -174,7 +174,7 @@ public class LihatMateriTeks extends JFrame {
         ));
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // TITLE
+
         JLabel lblJudul = new JLabel(m.judul);
         lblJudul.setFont(new Font("Segoe UI", Font.BOLD, 20));
         card.add(lblJudul, BorderLayout.NORTH);
@@ -182,7 +182,7 @@ public class LihatMateriTeks extends JFrame {
         JPanel center = new JPanel(new BorderLayout(20, 10));
         center.setOpaque(false);
 
-        // TEXT SECTION
+
         JEditorPane txt = new JEditorPane();
         txt.setContentType("text/html");
         txt.setEditable(false);
@@ -202,7 +202,7 @@ public class LihatMateriTeks extends JFrame {
         textPanel.setOpaque(false);
         textPanel.add(txt, BorderLayout.CENTER);
 
-        // IMAGE SECTION
+
         JLabel img = new JLabel();
         img.setHorizontalAlignment(SwingConstants.CENTER);
         img.setVerticalAlignment(SwingConstants.TOP);

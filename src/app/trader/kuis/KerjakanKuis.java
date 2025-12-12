@@ -1,6 +1,6 @@
 package app.trader.kuis;
 
-import app.config.Koneksi;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -16,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -33,21 +34,16 @@ import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-/**
- * KerjakanKuis
- * - Menampilkan soal pilihan ganda (A-D) dari tabel kuis
- * - Navigasi Prev / Next
- * - Submit -> nilai otomatis -> simpan ke hasil_kuis dan update progress
- *
- * Konstruktor: KerjakanKuis(int userId)
- */
+import app.config.Koneksi;
+
+
 public class KerjakanKuis extends JFrame {
 
     private final int userId;
     private final List<Question> questions = new ArrayList<>();
     private int index = 0;
 
-    // UI
+    
     private final JLabel lblSoalNo = new JLabel();
     private final JTextArea txtSoal = new JTextArea();
     private final JLabel lblImage = new JLabel();
@@ -82,22 +78,16 @@ public class KerjakanKuis extends JFrame {
 
         setVisible(true);
     }
-
-    // -------------------------
-    // DATA STRUCT
-    // -------------------------
+    
     private static class Question {
         int id;
         String soal;
-        String gambar; // path
+        String gambar; 
         String a, b, c, d;
-        String kunci;  // expected single letter "A"/"B"/"C"/"D"
-        String answerSelected; // letter user selected, null if none
+        String kunci;  
+        String answerSelected; 
     }
-
-    // -------------------------
-    // LOAD FROM DB
-    // -------------------------
+    
     private void loadQuestionsFromDB() {
         questions.clear();
         String sql = "SELECT id, soal, gambar, opsi_a, opsi_b, opsi_c, opsi_d, kunci_jawaban FROM kuis ORDER BY id ASC";
@@ -125,25 +115,19 @@ public class KerjakanKuis extends JFrame {
             JOptionPane.showMessageDialog(this, "Gagal load soal: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-
-    // -------------------------
-    // UI BUILD
-    // -------------------------
+    
     private void buildUI() {
         setLayout(new BorderLayout());
         JPanel main = new JPanel(new BorderLayout(12, 12));
         main.setBorder(new EmptyBorder(12, 12, 12, 12));
         add(main, BorderLayout.CENTER);
-
-        // Header: nomor soal
+        
         lblSoalNo.setFont(new Font("Segoe UI", Font.BOLD, 16));
         main.add(lblSoalNo, BorderLayout.NORTH);
-
-        // center: soal + image side-by-side
+        
         JPanel center = new JPanel(new BorderLayout(12, 12));
         center.setBackground(Color.WHITE);
-
-        // text area for soal (non-editable)
+        
         txtSoal.setLineWrap(true);
         txtSoal.setWrapStyleWord(true);
         txtSoal.setEditable(false);
@@ -154,8 +138,7 @@ public class KerjakanKuis extends JFrame {
         soalScroll.setPreferredSize(new Dimension(420, 220));
 
         center.add(soalScroll, BorderLayout.CENTER);
-
-        // image on right
+        
         lblImage.setHorizontalAlignment(SwingConstants.CENTER);
         lblImage.setVerticalAlignment(SwingConstants.TOP);
         lblImage.setPreferredSize(new Dimension(300, 220));
@@ -163,8 +146,7 @@ public class KerjakanKuis extends JFrame {
         center.add(lblImage, BorderLayout.EAST);
 
         main.add(center, BorderLayout.CENTER);
-
-        // options panel
+        
         JPanel opts = new JPanel();
         opts.setLayout(new BoxLayout(opts, BoxLayout.Y_AXIS));
         opts.setBorder(new EmptyBorder(8, 8, 8, 8));
@@ -184,8 +166,7 @@ public class KerjakanKuis extends JFrame {
         opts.add(optD);
 
         main.add(opts, BorderLayout.SOUTH);
-
-        // bottom controls
+        
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.setBorder(new EmptyBorder(8, 0, 0, 0));
         add(bottom, BorderLayout.SOUTH);
@@ -198,8 +179,7 @@ public class KerjakanKuis extends JFrame {
         JPanel rightButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         rightButtons.add(btnSubmit);
         bottom.add(rightButtons, BorderLayout.EAST);
-
-        // actions
+        
         btnPrev.addActionListener(e -> {
             saveSelectedAnswer();
             if (index > 0) {
@@ -228,7 +208,7 @@ public class KerjakanKuis extends JFrame {
             }
         });
 
-        // keyboard shortcuts: A-D choose option
+
         KeyAdapter keyChooser = new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -242,9 +222,9 @@ public class KerjakanKuis extends JFrame {
                 else if (kc == KeyEvent.VK_ENTER) btnSubmit.doClick();
             }
         };
-        // attach to main frame
+
         this.addKeyListener(keyChooser);
-        // also to controls so they can receive keys
+
         txtSoal.addKeyListener(keyChooser);
         optA.addKeyListener(keyChooser);
         optB.addKeyListener(keyChooser);
@@ -252,16 +232,14 @@ public class KerjakanKuis extends JFrame {
         optD.addKeyListener(keyChooser);
     }
 
-    // -------------------------
-    // SHOW QUESTION
-    // -------------------------
+   
     private void showQuestion(int idx) {
         if (questions.isEmpty()) return;
         Question q = questions.get(idx);
         lblSoalNo.setText("Soal " + (idx + 1) + " / " + questions.size());
         txtSoal.setText(q.soal == null ? "" : q.soal);
 
-        // image
+
         lblImage.setIcon(null);
         if (q.gambar != null && !q.gambar.isBlank()) {
             try {
@@ -280,13 +258,13 @@ public class KerjakanKuis extends JFrame {
             lblImage.setText("<html><i>Tanpa gambar</i></html>");
         }
 
-        // options
+
         optA.setText("A. " + (q.a == null ? "" : q.a));
         optB.setText("B. " + (q.b == null ? "" : q.b));
         optC.setText("C. " + (q.c == null ? "" : q.c));
         optD.setText("D. " + (q.d == null ? "" : q.d));
 
-        // restore selection if earlier answered
+
         group.clearSelection();
         if (q.answerSelected != null) {
             switch (q.answerSelected.toUpperCase()) {
@@ -297,14 +275,12 @@ public class KerjakanKuis extends JFrame {
             }
         }
 
-        // enable/disable nav buttons
+  
         btnPrev.setEnabled(idx > 0);
         btnNext.setEnabled(idx < questions.size() - 1);
     }
 
-    // -------------------------
-    // SAVE CURRENT SELECTION INTO model
-    // -------------------------
+
     private void saveSelectedAnswer() {
         if (questions.isEmpty()) return;
         Question q = questions.get(index);
@@ -315,11 +291,9 @@ public class KerjakanKuis extends JFrame {
         else q.answerSelected = null;
     }
 
-    // -------------------------
-    // SUBMIT: compute score, persist to hasil_kuis and update progress
-    // -------------------------
+ 
     private void submitAndSaveResults() {
-        // compute score
+        
         int correct = 0;
         for (Question q : questions) {
             String chosen = q.answerSelected == null ? "" : q.answerSelected.trim().toUpperCase();
@@ -328,18 +302,16 @@ public class KerjakanKuis extends JFrame {
         }
         int total = questions.size();
         int persen = (int) Math.round( (100.0 * correct) / (total == 0 ? 1 : total) );
-
-        // save to hasil_kuis
+        
         try (Connection conn = Koneksi.getKoneksi()) {
-            // insert hasil_kuis
+
             try (PreparedStatement pIns = conn.prepareStatement("INSERT INTO hasil_kuis (user_id, skor) VALUES (?, ?)")) {
                 pIns.setInt(1, userId);
                 pIns.setInt(2, correct);
                 pIns.executeUpdate();
             }
 
-            // update or insert progress table
-            // if a row for this user exists -> update persen, else insert new
+
             try (PreparedStatement pCheck = conn.prepareStatement("SELECT id FROM progress WHERE user_id = ?")) {
                 pCheck.setInt(1, userId);
                 try (ResultSet rs = pCheck.executeQuery()) {
@@ -365,13 +337,13 @@ public class KerjakanKuis extends JFrame {
             return;
         }
 
-        // show result
+
         JOptionPane.showMessageDialog(this, String.format("Selesai! Skor Anda: %d / %d\nProgress disimpan: %d%%", correct, total, persen), "Hasil Kuis", JOptionPane.INFORMATION_MESSAGE);
 
-        // disable submit to prevent double submit
+
         btnSubmit.setEnabled(false);
 
-        // close window (opsional) — user mungkin ingin tetap lihat hasil; biarkan menutup
+
         dispose();
     }
 }

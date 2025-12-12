@@ -11,18 +11,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-/**
- * DiskusiTrader
- * - menampilkan daftar thread (root messages) dari tabel `diskusi`
- * - trader bisa post new question (parent_id = NULL)
- * - trader bisa membuka thread untuk melihat replies & membalas
- *
- * Perbaikan:
- * - loadMessagesForThread mengambil semua descendant (BFS)
- * - renderMessagesIntoPanel merender ulang panel dan bisa dipanggil setelah post reply
- * - openReplyDialogInThread menerima callback refresh sehingga thread yang sedang terbuka
- *   langsung menampilkan balasan baru tanpa perlu ditutup/dibuka ulang.
- */
+
 public class DiskusiTrader extends JFrame {
 
     private final int currentUserId;
@@ -54,7 +43,7 @@ public class DiskusiTrader extends JFrame {
         add(top, BorderLayout.NORTH);
         add(sp, BorderLayout.CENTER);
 
-        // actions
+        
         btnRefresh.addActionListener(e -> loadThreads());
         btnNew.addActionListener(e -> openNewQuestionDialog());
 
@@ -69,7 +58,7 @@ public class DiskusiTrader extends JFrame {
         });
     }
 
-    // load root threads (parent_id IS NULL) with preview
+    
     private void loadThreads() {
         SwingUtilities.invokeLater(() -> {
             listModel.clear();
@@ -94,7 +83,7 @@ public class DiskusiTrader extends JFrame {
         });
     }
 
-    // New question dialog (root)
+    
     private void openNewQuestionDialog() {
         Window parentWindow = SwingUtilities.getWindowAncestor(this);
         JDialog dlg = makeModalDialog(parentWindow, "New Question");
@@ -155,19 +144,12 @@ public class DiskusiTrader extends JFrame {
         dlg.setVisible(true);
     }
 
-    // ---------------------------
-    // Helpers: load & render messages
-    // ---------------------------
-
-    /**
-     * Load all messages for a thread (root + all descendants) using BFS.
-     * Returns chronological list sorted by created_at ASC.
-     */
+    
     private List<Message> loadMessagesForThread(int threadId) throws SQLException {
         List<Message> result = new ArrayList<>();
 
         try (Connection conn = Koneksi.getKoneksi()) {
-            // get the root row
+            
             String fetchById = "SELECT id, user_id, author, parent_id, pertanyaan, gambar, created_at FROM diskusi WHERE id = ?";
             try (PreparedStatement pst = conn.prepareStatement(fetchById)) {
                 pst.setInt(1, threadId);
@@ -176,12 +158,12 @@ public class DiskusiTrader extends JFrame {
                         Message root = mapRowToMessage(rs);
                         result.add(root);
                     } else {
-                        return result; // no such thread
+                        return result; 
                     }
                 }
             }
 
-            // BFS over parent-child relation: iteratively fetch children
+            
             Deque<Integer> queue = new ArrayDeque<>();
             queue.add(threadId);
             Set<Integer> seen = new HashSet<>();
@@ -205,7 +187,7 @@ public class DiskusiTrader extends JFrame {
             }
         }
 
-        // Ensure chronological order across all messages
+        
         result.sort((a,b) -> {
             Timestamp ta = a.createdAt, tb = b.createdAt;
             if (ta == null && tb == null) return 0;
@@ -229,7 +211,7 @@ public class DiskusiTrader extends JFrame {
         return m;
     }
 
-    // render list of messages into panel (flat chronological list but visual indent for parent-child)
+    
     private void renderMessagesIntoPanel(List<Message> messages, JPanel panel, JDialog ownerDialog, int threadId) {
         panel.removeAll();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -242,7 +224,7 @@ public class DiskusiTrader extends JFrame {
             children.computeIfAbsent(m.parentId, k -> new ArrayList<>()).add(m);
             if (m.parentId == -1) root = m;
         }
-        // sort children lists by createdAt
+       
         for (List<Message> lst : children.values()) {
             lst.sort(Comparator.comparing(a -> a.createdAt == null ? new Timestamp(0) : a.createdAt));
         }
@@ -257,7 +239,7 @@ public class DiskusiTrader extends JFrame {
         panel.repaint();
     }
 
-    // recursive render helper (uses indent level)
+    
     private void renderMessageRecursive(JPanel parentPanel, Message m, int indentLevel, Map<Integer, List<Message>> childrenMap, JDialog dlg, int threadId) {
         JPanel pMsg = new JPanel(new BorderLayout());
         pMsg.setBorder(new EmptyBorder(8, 8 + indentLevel * 24, 8, 8));
@@ -286,7 +268,7 @@ public class DiskusiTrader extends JFrame {
         pMsg.add(taBody, BorderLayout.CENTER);
         pMsg.add(rightActions, BorderLayout.EAST);
 
-        // image preview behavior
+        
         if (m.gambar != null && !m.gambar.isBlank()) {
             try {
                 File f = new File(m.gambar);
@@ -321,7 +303,7 @@ public class DiskusiTrader extends JFrame {
             JOptionPane.showMessageDialog(dlg, "Teks disalin ke clipboard.");
         });
 
-        // open reply dialog with a refresh callback that will reload this thread and re-render panel
+        
         btnReply.addActionListener(ev -> openReplyDialogInThread(dlg, threadId, m.id, () -> {
             try {
                 List<Message> refreshed = loadMessagesForThread(threadId);
@@ -343,9 +325,7 @@ public class DiskusiTrader extends JFrame {
         }
     }
 
-    // ---------------------------
-    // Thread window / Reply dialog (menggunakan helpers)
-    // ---------------------------
+    
 
     private void openThreadWindow(int threadId) {
         Window parentWindow = SwingUtilities.getWindowAncestor(this);
@@ -358,7 +338,7 @@ public class DiskusiTrader extends JFrame {
         JScrollPane sp = new JScrollPane(panel);
         sp.getVerticalScrollBar().setUnitIncrement(16);
 
-        // initial load + render
+        
         try {
             List<Message> messages = loadMessagesForThread(threadId);
             renderMessagesIntoPanel(messages, panel, dlg, threadId);
@@ -368,7 +348,7 @@ public class DiskusiTrader extends JFrame {
             return;
         }
 
-        // bottom: reply to root + close
+        
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         JButton btnReplyRoot = new JButton("Reply to Thread");
         JButton btnClose = new JButton("Close");
@@ -389,10 +369,7 @@ public class DiskusiTrader extends JFrame {
         dlg.setVisible(true);
     }
 
-    /**
-     * open reply dialog where parentId is the message being replied to
-     * refreshCallback will be invoked after successful insert (on EDT)
-     */
+    
     private void openReplyDialogInThread(Component ownerComponent, int threadId, int parentId, Runnable refreshCallback) {
         Window parentWindow = SwingUtilities.getWindowAncestor(ownerComponent);
         JDialog dlg = makeModalDialog(parentWindow, "Reply to #" + parentId);
@@ -441,9 +418,9 @@ public class DiskusiTrader extends JFrame {
                 pst.setString(5, g.isBlank() ? null : g);
                 pst.executeUpdate();
                 dlg.dispose();
-                // refresh thread UI via callback on EDT
+                
                 if (refreshCallback != null) SwingUtilities.invokeLater(refreshCallback);
-                // refresh threads list
+                
                 loadThreads();
             } catch (Exception ex) {
                 ex.printStackTrace();
@@ -455,12 +432,12 @@ public class DiskusiTrader extends JFrame {
         dlg.setVisible(true);
     }
 
-    // overload without callback (keamanan backward compatibility)
+    
     private void openReplyDialogInThread(Component ownerComponent, int threadId, int parentId) {
         openReplyDialogInThread(ownerComponent, threadId, parentId, null);
     }
 
-    // helper: fetch user display name
+    
     private String fetchUserName(int userId) {
         if (userId <= 0) return "Guest";
         try (Connection conn = Koneksi.getKoneksi();
@@ -470,12 +447,12 @@ public class DiskusiTrader extends JFrame {
                 if (rs.next()) return rs.getString("name");
             }
         } catch (Exception ex) {
-            // ignore
+           
         }
         return "User#" + userId;
     }
 
-    // utility to create a modal JDialog from arbitrary Window safely
+    
     private JDialog makeModalDialog(Window parent, String title) {
         if (parent instanceof Frame) {
             return new JDialog((Frame) parent, title, true);
@@ -486,7 +463,7 @@ public class DiskusiTrader extends JFrame {
         }
     }
 
-    // small holders & renderers
+    
 
     private static class ThreadItem {
         int id;

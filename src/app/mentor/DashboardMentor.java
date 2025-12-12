@@ -651,7 +651,7 @@ public class DashboardMentor extends Dashboard {
                         String k = rs.getString("kunci_jawaban");
                         String gambar = rs.getString("gambar");
 
-                        // build panel with text + optional image preview
+                        
                         JPanel panel = new JPanel(new BorderLayout(12,12));
                         JTextArea ta = new JTextArea();
                         ta.setEditable(false);
@@ -679,7 +679,7 @@ public class DashboardMentor extends Dashboard {
                                     panel.add(pic, BorderLayout.EAST);
                                 }
                             } catch (Exception ex) {
-                                // ignore image errors
+                                
                             }
                         }
 
@@ -691,7 +691,7 @@ public class DashboardMentor extends Dashboard {
         }
     }
 
-    // ---------- Diskusi (threaded) ----------
+    
     private static class DiskusiManager extends JDialog {
         private final int currentUserId;
         private final JPanel threadPanel;
@@ -706,7 +706,7 @@ public class DashboardMentor extends Dashboard {
 
             ensureTableExists();
 
-            // Top toolbar
+            
             JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
             JButton btnRefresh = new JButton("Refresh");
             JButton btnNew = new JButton("New Thread");
@@ -716,28 +716,28 @@ public class DashboardMentor extends Dashboard {
             top.add(btnDelete);
             add(top, BorderLayout.NORTH);
 
-            // Center: thread area (vertical)
+            
             threadPanel = new JPanel();
             threadPanel.setLayout(new BoxLayout(threadPanel, BoxLayout.Y_AXIS));
             threadPanel.setBackground(Color.WHITE);
             scrollPane = new JScrollPane(threadPanel);
             add(scrollPane, BorderLayout.CENTER);
 
-            // Bottom: quick help / info
+            
             JLabel info = new JLabel("Click Reply to respond. Preview image or copy text from a message.");
             info.setBorder(new EmptyBorder(6,6,6,6));
             add(info, BorderLayout.SOUTH);
 
-            // events
+            
             btnRefresh.addActionListener(e -> reloadAndRender());
             btnNew.addActionListener(e -> openNewThreadDialog());
             btnDelete.addActionListener(e -> deleteSelectedThread());
 
-            // load & show
+            
             reloadAndRender();
         }
 
-        // Ensure DB table exists
+        
         private void ensureTableExists() {
             String ddl = "CREATE TABLE IF NOT EXISTS diskusi (\n" +
                     "  id INT AUTO_INCREMENT PRIMARY KEY,\n" +
@@ -756,7 +756,7 @@ public class DashboardMentor extends Dashboard {
             }
         }
 
-        // Load all messages and render as threaded view
+        
         private void reloadAndRender() {
             java.util.List<Message> all = new java.util.ArrayList<>();
             try (Connection conn = Koneksi.getKoneksi();
@@ -779,7 +779,7 @@ public class DashboardMentor extends Dashboard {
                 return;
             }
 
-            // build tree map parent -> children
+            
             java.util.Map<Integer, java.util.List<Message>> children = new java.util.HashMap<>();
             java.util.List<Message> roots = new java.util.ArrayList<>();
             for (Message m : all) {
@@ -787,12 +787,12 @@ public class DashboardMentor extends Dashboard {
                 if (m.parentId == -1) roots.add(m);
             }
 
-            // render UI
+            
             threadPanel.removeAll();
             threadPanel.revalidate();
             threadPanel.repaint();
 
-            // sort roots by created_at descending (latest top)
+            
             roots.sort((a,b) -> b.createdAt.compareTo(a.createdAt));
 
             for (Message root : roots) {
@@ -800,12 +800,12 @@ public class DashboardMentor extends Dashboard {
                 threadPanel.add(Box.createVerticalStrut(8));
             }
 
-            // spacer
+            
             threadPanel.add(Box.createVerticalStrut(12));
             SwingUtilities.invokeLater(() -> scrollPane.getVerticalScrollBar().setValue(0));
         }
 
-        // recursive panel creation for message + its children
+        
         private JPanel makeMessagePanel(Message m, int indent, java.util.Map<Integer, java.util.List<Message>> childrenMap) {
             JPanel p = new JPanel(new BorderLayout());
             p.setBackground(new Color(250,250,250));
@@ -814,7 +814,7 @@ public class DashboardMentor extends Dashboard {
                     BorderFactory.createLineBorder(new Color(220,220,220))
             ));
 
-            // header: author + time + action buttons
+            
             JPanel header = new JPanel(new BorderLayout());
             header.setOpaque(false);
             String author = m.author != null ? m.author : (m.userId>0 ? ("User#" + m.userId) : "Anonymous");
@@ -833,7 +833,7 @@ public class DashboardMentor extends Dashboard {
 
             p.add(header, BorderLayout.NORTH);
 
-            // body: text + optional image
+            
             JTextArea ta = new JTextArea(m.text == null ? "" : m.text);
             ta.setLineWrap(true);
             ta.setWrapStyleWord(true);
@@ -859,13 +859,13 @@ public class DashboardMentor extends Dashboard {
                         body.add(pic, BorderLayout.EAST);
                     }
                 } catch (Exception ex) {
-                    // ignore image errors
+                    
                 }
             }
 
             p.add(body, BorderLayout.CENTER);
 
-            // actions listeners
+            
             btnReply.addActionListener(ev -> openReplyDialog(m.id, m));
             btnPreview.addActionListener(ev -> {
                 if (m.gambar == null || m.gambar.isBlank()) {
@@ -887,9 +887,9 @@ public class DashboardMentor extends Dashboard {
                 JOptionPane.showMessageDialog(this, "Teks disalin ke clipboard.");
             });
 
-            // render children (replies)
+            
             java.util.List<Message> kids = childrenMap.getOrDefault(m.id, new java.util.ArrayList<>());
-            // sort by created_at ascending so replies appear in order
+            
             kids.sort((a,b) -> a.createdAt.compareTo(b.createdAt));
             if (!kids.isEmpty()) {
                 JPanel kidsPanel = new JPanel();
@@ -905,7 +905,7 @@ public class DashboardMentor extends Dashboard {
             return p;
         }
 
-        // dialog: new thread
+        
         private void openNewThreadDialog() {
             JDialog dlg = new JDialog(this, "New Thread", true);
             dlg.setSize(640, 420);
@@ -933,7 +933,7 @@ public class DashboardMentor extends Dashboard {
                 JFileChooser fc = new JFileChooser();
                 if (fc.showOpenDialog(dlg) == JFileChooser.APPROVE_OPTION) {
                     File sel = fc.getSelectedFile();
-                    // copy to uploads/diskusi and save relative path
+                    
                     try {
                         String saved = saveImageFile(sel);
                         txtG.setText(saved);
@@ -956,7 +956,7 @@ public class DashboardMentor extends Dashboard {
                 String text = ta.getText().trim();
                 String g = txtG.getText().trim();
                 if (text.isEmpty()) { JOptionPane.showMessageDialog(dlg, "Pesan kosong."); return; }
-                // get author name from users table if possible
+                
                 String author = fetchUserName(currentUserId);
                 try (Connection conn = Koneksi.getKoneksi();
                      PreparedStatement pst = conn.prepareStatement("INSERT INTO diskusi(user_id, author, parent_id, pertanyaan, gambar) VALUES(?,?,?,?,?)")) {
@@ -978,7 +978,7 @@ public class DashboardMentor extends Dashboard {
             dlg.setVisible(true);
         }
 
-        // reply dialog: parentId given
+        
         private void openReplyDialog(int parentId, Message parentMessage) {
             JDialog dlg = new JDialog(this, "Reply to #" + parentId, true);
             dlg.setSize(640, 420);
@@ -1058,7 +1058,7 @@ public class DashboardMentor extends Dashboard {
             dlg.setVisible(true);
         }
 
-        // delete selected (by id prompt)
+        
         private void deleteSelectedThread() {
             String sid = JOptionPane.showInputDialog(this, "Masukkan ID pesan yang akan dihapus:");
             if (sid == null) return;
@@ -1094,7 +1094,7 @@ public class DashboardMentor extends Dashboard {
             }
         }
 
-        // helper: fetch user display name
+        
         private String fetchUserName(int userId) {
             if (userId <= 0) return "Guest";
             try (Connection conn = Koneksi.getKoneksi();
@@ -1104,12 +1104,12 @@ public class DashboardMentor extends Dashboard {
                     if (rs.next()) return rs.getString("name");
                 }
             } catch (Exception ex) {
-                // ignore
+                
             }
             return "User#" + userId;
         }
 
-        // copy image into uploads/diskusi and return stored path (relative to project dir)
+        
         private String saveImageFile(File src) throws IOException {
             if (src == null || !src.exists()) throw new IOException("File tidak ditemukan");
             Path uploads = Paths.get(System.getProperty("user.dir"), "uploads", "diskusi");
@@ -1117,11 +1117,11 @@ public class DashboardMentor extends Dashboard {
             String safeName = System.currentTimeMillis() + "_" + src.getName().replaceAll("[^a-zA-Z0-9._-]", "_");
             Path dest = uploads.resolve(safeName);
             Files.copy(src.toPath(), dest, StandardCopyOption.REPLACE_EXISTING);
-            // return relative path so it portable
+            
             return dest.toString();
         }
 
-        // small raw Message holder
+         
         private static class Message {
             int id;
             int userId;
@@ -1138,9 +1138,7 @@ public class DashboardMentor extends Dashboard {
         }
     }
 
-    // -----------------------
-    // Edit Profile Dialog (reuse from previous)
-    // -----------------------
+    
     private static class EditProfileDialog extends JDialog {
         private final int userId;
         private JTextField txtName, txtEmail;

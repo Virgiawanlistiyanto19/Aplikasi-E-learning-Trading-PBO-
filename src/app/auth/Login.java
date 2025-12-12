@@ -33,9 +33,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 
-/**
- * Login
- */
+
 public class Login extends JFrame {
 
     private JTextField txtUsername;
@@ -77,7 +75,7 @@ public class Login extends JFrame {
         Dimension inputSize = new Dimension(Integer.MAX_VALUE, 42);
         Color borderColor = new Color(203, 213, 225);
 
-        // Label changed to "Nama" to match DB column 'name' (display only)
+        
         leftPanel.add(labelForm("Nama"));
         txtUsername = inputField();
         txtUsername.setMaximumSize(inputSize);
@@ -144,7 +142,7 @@ public class Login extends JFrame {
                 logo.setBounds(120, 80, 140, 140);
                 rightPanel.add(logo);
             } else {
-                // resource not found: don't throw NPE, just log
+               
                 System.err.println("WARN: /app/IMG/Logo.jpg resource not found.");
             }
         } catch (Exception ignored) {
@@ -187,7 +185,7 @@ public class Login extends JFrame {
         return lbl;
     }
 
-    // proses login 
+    
     private void processLogin(ActionEvent e) {
 
         String name = txtUsername.getText().trim();
@@ -204,7 +202,7 @@ public class Login extends JFrame {
         try {
             String encryptedPassword = encryptSHA256(password);
 
-            // ambil id, role, verified
+            
             String sql = "SELECT id, role, verified FROM users WHERE name = ? AND password = ?";
 
             try (Connection conn = Koneksi.getKoneksi();
@@ -256,7 +254,7 @@ public class Login extends JFrame {
                             return;
                         }
 
-                        // Normalisasi role
+                        
                         String roleNormalized = "";
                         if (roleRaw != null) {
                             roleNormalized = roleRaw.trim().toLowerCase();
@@ -270,17 +268,17 @@ public class Login extends JFrame {
                             }
                         }
 
-                        // tolerant mapping
+                        
                         if (roleNormalized.equals("administrator")) roleNormalized = "admin";
                         if (roleNormalized.equals("adm")) roleNormalized = "admin";
                         if (roleNormalized.equals("guru")) roleNormalized = "mentor";
                         if (roleNormalized.equals("pengajar")) roleNormalized = "mentor";
                         if (roleNormalized.equals("traders")) roleNormalized = "trader";
 
-                        // DEBUG: print role values to console (hapus jika sudah yakin)
+                        
                         System.out.println("DBG: roleRaw='" + roleRaw + "' -> normalized='" + roleNormalized + "' (userId=" + userId + ")");
 
-                        // --- REPLACED: open dashboard with userId so header shows proper name ---
+                        
                         try {
                             if ("trader".equals(roleNormalized)) {
                                 new DashboardTrader(userId).setVisible(true);
